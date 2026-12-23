@@ -408,11 +408,6 @@ body.jammed > *:not(.jam) { filter: hue-rotate(40deg) contrast(1.4) blur(.6px); 
 }
 .hk-box p { margin: 0; }
 .tr { position: fixed; top: 0; right: 0; width: 72px; height: 72px; z-index: 60; touch-action: manipulation; }
-.gate { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.78); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.gate-box { width: 100%; max-width: 380px; background: var(--void); border: 1px solid var(--cyan); box-shadow: 0 0 30px rgba(159,212,245,.25); padding: 20px; display: flex; flex-direction: column; gap: 12px; }
-.gate-box h3 { margin: 0; color: var(--cyan); font-size: 15px; font-weight: 600; }
-.gate-box form { display: flex; gap: 8px; flex-wrap: wrap; }
-.gate-box .field { flex: 1 1 180px; }
 .corner { position: absolute; right: 0; bottom: 0; width: 96px; height: 96px; z-index: 5; touch-action: manipulation; }
 .hk-box .hk-link { align-self: flex-start; background: transparent; border: 0; color: var(--dim); text-decoration: underline; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13px; padding: 4px 0; }
 .hk-box .hk-link:hover { background: transparent; color: var(--ink); }
@@ -503,18 +498,8 @@ body.jammed > *:not(.jam) { filter: hue-rotate(40deg) contrast(1.4) blur(.6px); 
     </form>
     <div class="msg" id="jmsg" role="status"></div>
     <div class="solo"><button type="button" class="ghost" id="solobtn">Žaisti be prisijungimo</button><span>Mokytojas nematys tavo rezultatų.</span></div>
+    <button type="button" class="ghost" id="tlogin">Mokytojams</button>
     <a class="backlink" href="./">← Pasirinkti kitą žaidimą</a>
-  </div>
-</div>
-<div class="gate" id="gate" hidden role="dialog" aria-labelledby="gt">
-  <div class="gate-box">
-    <h3 id="gt">&#128274; Įvesk slaptažodį</h3>
-    <form id="gf" autocomplete="off">
-      <label class="field"><span>#</span><input id="gin" type="password" placeholder="slaptažodis" aria-label="Slaptažodis"></label>
-      <button type="submit" class="ghost">Gerai</button>
-      <button type="button" class="ghost" id="gx">Atšaukti</button>
-    </form>
-    <div class="msg" id="gmsg" role="status"></div>
   </div>
 </div>
 <div class="wrap">
@@ -631,10 +616,6 @@ body.jammed > *:not(.jam) { filter: hue-rotate(40deg) contrast(1.4) blur(.6px); 
 
   <section class="teacher" id="teacher" aria-labelledby="th" hidden>
     <h3 id="th">Mokytojo prieiga</h3>
-    <form class="pw" id="tf" autocomplete="off">
-      <label class="field"><span>#</span><input id="tin" type="password" placeholder="mokytojo slaptažodis" aria-label="Mokytojo slaptažodis" style="letter-spacing:.04em"></label>
-      <button type="submit" class="ghost">Prisijungti</button>
-    </form>
     <div class="msg" id="tmsg" role="status"></div>
 
     <div class="panel" id="panel" hidden>
@@ -684,10 +665,11 @@ body.jammed > *:not(.jam) { filter: hue-rotate(40deg) contrast(1.4) blur(.6px); 
         <button type="button" class="ghost" id="launchnow">Paleisti dabar</button>
         <button type="button" class="ghost" id="defaults">Atstatyti pradinius</button>
         <button type="button" class="ghost" id="fs" hidden>Per visą ekraną</button>
+        <button type="button" class="ghost" id="tclose">Uždaryti</button>
         <button type="button" class="ghost" id="logout">Atsijungti</button>
       </div>
       <div class="msg" id="pmsg" role="status"></div>
-      <p class="note">Pakeitimai išsaugomi tik šiame įrenginyje ir šioje naršyklėje. Mokiniai kituose įrenginiuose matys pradinį slaptažodį. Iki paleidimo rodomas užrakintas ekranas. Kai laikas baigiasi, atsiveria slaptažodžio langas ir pradeda eiti laikas slaptažodžiui įvesti. Užrakintame ekrane mokytojas gali paspausti „Mokytojas“ ir įvesti savo slaptažodį, kad paleistų iš karto.</p>
+      <p class="note">Pakeitimai išsaugomi tik šiame įrenginyje ir šioje naršyklėje. Mokiniai kituose įrenginiuose matys pradinį slaptažodį. Iki paleidimo rodomas užrakintas ekranas. Kai laikas baigiasi, atsiveria slaptažodžio langas ir pradeda eiti laikas slaptažodžiui įvesti. Užrakintame ekrane mokytojas gali du kartus spustelėti viršutinį dešinį kampą ir prisijungti, kad paleistų iš karto. Mokinio kompiuteryje uždarius šį langą, mokytojo paskyra atjungiama.</p>
     </div>
   </section>
 </div>
@@ -721,8 +703,7 @@ body.jammed > *:not(.jam) { filter: hue-rotate(40deg) contrast(1.4) blur(.6px); 
     <p>Mokytojas sustabdė žaidimą. Laikas sustojo ties <b id="pzclock">00:00</b>.</p>
     <p class="pz-sub">Palaukite, kol mokytojas leis tęsti.</p>
     <form id="pzform" autocomplete="off" class="pz-form">
-      <input id="pzin" type="password" placeholder="mokytojo slaptažodis" aria-label="Mokytojo slaptažodis">
-      <button type="submit">▶ Tęsti</button>
+      <button type="submit">▶ Tęsti (mokytojui)</button>
     </form>
     <div class="msg bad" id="pzmsg" role="status"></div>
   </div>
@@ -739,7 +720,6 @@ body.jammed > *:not(.jam) { filter: hue-rotate(40deg) contrast(1.4) blur(.6px); 
 
 <script>
 /* Mokytojo prieigos žodis laikomas base64 forma (nesvarbu didžiosios ar mažosios raidės). */
-var TEACHER = "S0FUSU5BUw==";
 var DEFAULTS = {
   delay: "1",
   mins: "15",
@@ -753,7 +733,6 @@ var KEY = "grinco-serveris-v1";
 
 function $(id) { return document.getElementById(id); }
 function norm(s) { return s.replace(/\s+/g, "").toUpperCase(); }
-function isTeacher(v) { try { return btoa(norm(v)) === TEACHER; } catch (e) { return false; } }
 var MAX_TRIES = 3, tries = MAX_TRIES;
 function renderTries() {
   var h = "<span>Bandymai</span>";
@@ -811,26 +790,17 @@ function lockOut(reason) {
 /* Grįžti į pradžią: dukart spustelėti apatinį dešinįjį kampą */
 $("corner").addEventListener("dblclick", function () { openGate("restart"); });
 
-/* Slaptažodžio langelis: viršutinis dešinysis kampas (nustatymai) ir apatinis dešinysis kampas hacker ekrane (pradžia) */
-var gateMode = "";
-function openGate(mode) {
-  gateMode = mode;
-  $("gin").value = ""; $("gmsg").className = "msg"; $("gmsg").textContent = "";
-  $("gate").hidden = false;
-  setTimeout(function () { $("gin").focus(); }, 50);
+/* Mokytojo prisijungimas: ta pati paskyra kaip „Serverio įsilaužime“ (bendras modulis „Mano žaidimai“ svetainėje).
+   Atidaro mygtukas „Mokytojams“, dvigubas spustelėjimas kampuose arba 5 paspaudimai ant eglutės. */
+var TLOGIN = null;
+function loginModule() {
+  if (!TLOGIN) TLOGIN = import("../Mano-zaidimai/mokytojas.js").catch(function (e) { TLOGIN = null; throw e; });
+  return TLOGIN;
 }
-function closeGate() { $("gate").hidden = true; $("gin").value = ""; gateMode = ""; }
-$("gx").addEventListener("click", closeGate);
-$("gf").addEventListener("submit", function (e) {
-  e.preventDefault();
-  if (!isTeacher($("gin").value)) {
-    $("gmsg").className = "msg bad"; $("gmsg").textContent = "Neteisingas slaptažodis.";
-    $("gin").value = "";
-    return;
-  }
-  var m = gateMode;
-  closeGate();
-  if (m === "teacher" || m === "restart") {
+function isStudentDevice() { try { return !!sessionStorage.getItem("grinco-join-v1"); } catch (e) { return false; } }
+function openGate() {
+  loginModule().then(function (M) { return M.teacherLogin({ once: isStudentDevice() }); }).then(function (st) {
+    if (!st) return;
     if (locked) {
       stopLockTimer(); locked = false;
       $("lock").hidden = true; $("lock").classList.remove("fade");
@@ -839,9 +809,13 @@ $("gf").addEventListener("submit", function (e) {
     $("teacher").hidden = false;
     $("teacher").scrollTop = 0;
     openPanel();
-    $("tmsg").className = "msg ok"; $("tmsg").textContent = "Sveikas, mokytojau. Gali keisti nustatymus.";
-  }
-});
+    $("tmsg").className = "msg ok";
+    $("tmsg").textContent = st.email + (st.until ? " · pilna versija iki " + st.until.toLocaleDateString("lt-LT") : "");
+  }).catch(function (e) {
+    console.error(e);
+    $("jmsg").className = "msg bad"; $("jmsg").textContent = "Mokytojo prisijungimas nepasiekiamas. Patikrink internetą.";
+  });
+}
 $("tr2").addEventListener("dblclick", function () { openGate("teacher"); });
 $("tr3").addEventListener("dblclick", function () { openGate("teacher"); });
 function fmt(ms) {
@@ -997,7 +971,7 @@ function pauseGame() {
   pausedAt = Date.now();
   if (locked) { stopLockTimer(); $("pzclock").textContent = "laukiama paleidimo"; }
   else { stopClock(); $("pzclock").textContent = $("clock").textContent; }
-  $("pzin").value = ""; $("pzmsg").textContent = "";
+  $("pzmsg").textContent = "";
   $("pausescr").hidden = false;
   closeTeacher();
   if (started) Sync.patch({ status: "paused", deadline: null, elapsed: pausedAt - t0 });
@@ -1018,8 +992,14 @@ function resumeGame() {
 $("pauseme").addEventListener("click", function () { wantPause = true; pauseGame(); });
 $("pzform").addEventListener("submit", function (e) {
   e.preventDefault();
-  if (isTeacher($("pzin").value)) { wantPause = false; resumeGame(); }
-  else { $("pzmsg").textContent = "Neteisingas mokytojo slaptažodis."; $("pzin").value = ""; }
+  $("pzmsg").textContent = "";
+  loginModule().then(function (M) {
+    return M.teacherLogin({ once: isStudentDevice() }).then(function (st) {
+      if (!st) return;
+      wantPause = false; resumeGame();
+      return M.endTemporary();
+    });
+  }).catch(function (e) { console.error(e); $("pzmsg").textContent = "Mokytojo prisijungimas nepasiekiamas. Patikrink internetą."; });
 });
 setInterval(function () {
   $("pauseme").disabled = !canPause() || !!pausedAt;
@@ -1720,19 +1700,6 @@ function openPanel() {
 $("newcode").addEventListener("click", function () { Sync.newCode(); });
 $("delcode").addEventListener("click", function () { Sync.delCode(); });
 $("clrstats").addEventListener("click", function () { Stats.clear(); });
-$("tf").addEventListener("submit", function (e) {
-  e.preventDefault();
-  var ok = isTeacher($("tin").value);
-  if (ok) {
-    $("tin").value = "";
-    $("tmsg").className = "msg ok";
-    $("tmsg").textContent = "Sveikas, mokytojau. Gali keisti nustatymus.";
-    openPanel();
-  } else {
-    $("tmsg").className = "msg bad";
-    $("tmsg").textContent = "Neteisingas mokytojo slaptažodis.";
-  }
-});
 $("save").addEventListener("click", function () {
   var np = $("np").value.trim();
   if (np === "") { $("pmsg").className = "msg bad"; $("pmsg").textContent = "Mokinių slaptažodis negali būti tuščias."; return; }
@@ -1767,16 +1734,18 @@ $("defaults").addEventListener("click", function () {
 function closeTeacher() {
   $("panel").hidden = true;
   $("tmsg").className = "msg"; $("tmsg").textContent = "";
-  $("tin").value = "";
+  if (TLOGIN) TLOGIN.then(function (M) { return M.endTemporary(); }).catch(function () {});
   $("teacher").hidden = true;
   $("teacher").classList.remove("over");
 }
+$("tclose").addEventListener("click", closeTeacher);
 $("logout").addEventListener("click", function () {
+  loginModule().then(function (M) { return M.teacherLogout(); }).catch(function () {});
   closeTeacher();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
-/* Mokytojo nustatymai paslėpti. Juos atidaro 5 greiti paspaudimai ant eglutės, tada reikia mokytojo slaptažodžio. */
+/* Mokytojo nustatymai paslėpti. Juos atidaro 5 greiti paspaudimai ant eglutės, tada reikia mokytojo paskyros. */
 var skullClicks = 0, skullTimer = null;
 $("skull").addEventListener("click", function () {
   skullClicks++;
@@ -1784,9 +1753,7 @@ $("skull").addEventListener("click", function () {
   skullTimer = setTimeout(function () { skullClicks = 0; }, 1500);
   if (skullClicks >= 5) {
     skullClicks = 0;
-    $("teacher").hidden = false;
-    $("teacher").scrollIntoView({ behavior: "smooth", block: "start" });
-    setTimeout(function () { $("tin").focus(); }, 400);
+    openGate();
   }
 });
 
@@ -1828,15 +1795,6 @@ render();
 $("jf").addEventListener("submit", function (e) {
   e.preventDefault();
   var code = $("jcode").value.trim(), nick = $("jnick").value.trim();
-  if (isTeacher(code)) {
-    $("jcode").value = ""; $("jnick").value = ""; $("jmsg").textContent = "";
-    $("teacher").classList.add("over");
-    $("teacher").hidden = false;
-    $("teacher").scrollTop = 0;
-    openPanel();
-    $("tmsg").className = "msg ok"; $("tmsg").textContent = "Sveikas, mokytojau.";
-    return;
-  }
   if (!code || !nick) { $("jmsg").className = "msg bad"; $("jmsg").textContent = "Įvesk kodą ir slapyvardį."; return; }
   $("jmsg").className = "msg"; $("jmsg").textContent = "Jungiamasi...";
   Sync.join(code, nick).then(function () {
@@ -1853,6 +1811,7 @@ try {
   if (location.hash === "#solo") { sessionStorage.setItem(SOLOK, "1"); sessionStorage.removeItem("grinco-join-v1"); }
   solo = sessionStorage.getItem(SOLOK) === "1";
 } catch (e) { solo = location.hash === "#solo"; }
+$("tlogin").addEventListener("click", function () { openGate(); });
 $("solobtn").addEventListener("click", function () {
   solo = true;
   try { sessionStorage.setItem(SOLOK, "1"); } catch (e) {}
